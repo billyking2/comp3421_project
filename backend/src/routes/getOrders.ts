@@ -3,7 +3,7 @@ import pool from '../config/db';
 import { requireAdmin, requireAuth } from '../controllers/requireAuth';
 const router = Router();
 
-router.get('/getOrders', requireAdmin, requireAuth, async (_req: Request, res: Response) => {
+router.get('/getOrders', requireAuth, requireAdmin, async (_req: Request, res: Response) => {
   try {
     const result = await pool.query(`
       SELECT

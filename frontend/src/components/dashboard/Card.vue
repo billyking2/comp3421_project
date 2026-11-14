@@ -3,7 +3,7 @@ defineProps({
     label: String, 
     value: [String, Number], 
     unit: String, 
-    trend: String, 
+    trend: Number,
     icon: String, 
     tone: { 
         type: String, 

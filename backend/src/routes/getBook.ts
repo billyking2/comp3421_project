@@ -10,7 +10,7 @@ router.get('/getBook', async (_req: Request, res: Response) => {
         b.book_id,
         b.title,
         b.author,
-        b.price,
+        b.price::float AS price,
         b.stock_quantity,
         b.description,
 
