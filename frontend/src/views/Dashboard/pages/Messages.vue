@@ -3,7 +3,6 @@
     <div class="page-heading">
       <div>
         <h1>Messages</h1>
-        <p>Read and manage messages sent through the contact form.</p>
       </div>
       <el-tag type="warning" effect="light">{{ unreadCount }} unread</el-tag>
     </div>

@@ -15,6 +15,7 @@ import profile from './profile.ts';
 import changeMyOrders from './changeMyOrders.ts';
 import cart from './cart.ts';
 import checkout from './checkout.ts';
+import upload from './upload.ts';
 
 const routersEntry = Router();
 
@@ -35,5 +36,6 @@ routersEntry.use('/get', getMyOrders);
 routersEntry.use('/get', getSales);
 routersEntry.use('/post', changeBook);
 routersEntry.use('/post', changeMyOrders);
+routersEntry.use('/post', upload);
 
 export default routersEntry;

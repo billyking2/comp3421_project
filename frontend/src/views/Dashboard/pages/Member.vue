@@ -2,7 +2,6 @@
   <section>
     <div>
       <h1>Members</h1>
-      <p>Review customer purchase behavior using paid-order RFM analysis.</p>
     </div>
 
     <el-row :gutter="16">

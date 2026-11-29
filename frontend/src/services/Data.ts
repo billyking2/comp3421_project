@@ -118,6 +118,25 @@ export async function getCategories() {
   return api.get<string[]>("/api/get/getCategories");
 }
 
+export async function createCategory(input: {
+  name: string;
+  description: string;
+}) {
+  return api.post<{ name: string }>("/api/post/createCategory", input);
+}
+
+export async function createBook(input: {
+  title: string;
+  author: string;
+  price: number;
+  stock_quantity: number;
+  description: string;
+  categories: string[];
+  image_data: string | null;
+}) {
+  return api.post<{ book_id: number }>("/api/post/createBook", input);
+}
+
 export async function changeBook(
   bookId: number,
   price: number,

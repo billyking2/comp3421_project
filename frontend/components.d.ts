@@ -49,6 +49,7 @@ declare module 'vue' {
     ElTable: typeof import('element-plus/es')['ElTable']
     ElTableColumn: typeof import('element-plus/es')['ElTableColumn']
     ElTag: typeof import('element-plus/es')['ElTag']
+    ElUpload: typeof import('element-plus/es')['ElUpload']
     Filter: typeof import('./src/components/store/Filter.vue')['default']
     FormCard: typeof import('./src/components/common/FormCard.vue')['default']
     Grid: typeof import('./src/components/store/Grid.vue')['default']

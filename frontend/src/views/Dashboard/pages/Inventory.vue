@@ -2,7 +2,6 @@
   <div class="inventory-page">
     <div>
       <h1>Inventory</h1>
-      <p>Manage book stock, pricing, and low-stock levels.</p>
     </div>
 
     <el-row
@@ -188,6 +187,7 @@
         </template>
       </el-table-column>
     </el-table>
+
   </div>
 </template>
 

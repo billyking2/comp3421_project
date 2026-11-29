@@ -535,6 +535,30 @@ body:has(.dashboard-shell) .el-drawer {
   gap: 20px;
 }
 
+.dashboard-shell .upload-page {
+  gap: 20px;
+}
+
+.dashboard-shell .upload-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.4fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.dashboard-shell .upload-card-heading {
+  color: var(--dash-brown-dark);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dashboard-shell .selected-image-name {
+  display: block;
+  margin-top: 6px;
+  color: var(--dash-muted);
+  font-size: 12px;
+}
+
 .dashboard-shell .summary-row {
   margin-bottom: 0;
 }
@@ -629,6 +653,10 @@ body:has(.dashboard-shell) .el-drawer {
 }
 
 @media (max-width: 720px) {
+  .dashboard-shell .upload-grid {
+    grid-template-columns: 1fr;
+  }
+
   .dashboard-shell .sidebar {
     flex-basis: 66px;
     width: 66px;

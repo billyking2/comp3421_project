@@ -2,7 +2,6 @@
   <section>
     <div>
       <h1>Orders</h1>
-      <p>View customer orders, payment status, and purchased books.</p>
     </div>
 
     <el-row :gutter="16">

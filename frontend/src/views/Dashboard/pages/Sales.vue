@@ -2,7 +2,6 @@
   <section>
     <div>
       <h1>Sales Analytics</h1>
-      <p>Sales metrics are based on paid orders.</p>
     </div>
 
     <el-alert

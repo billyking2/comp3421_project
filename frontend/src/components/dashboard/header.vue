@@ -24,8 +24,12 @@ const dashboardStore =
     function handle_color_themes(){
         
     }
+
+    
 </script>
 
 <style scoped>
-
+.top-actions{
+    margin-right: 10px;
+}
 </style>

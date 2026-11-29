@@ -27,6 +27,7 @@ export const useDashboardStore = defineStore(
       home: 'Home',
       sales: 'Sales',
       inventory: 'Inventory',
+      upload: 'Upload',
       order: 'Order',
       member: 'Member',
       messages: 'Messages',

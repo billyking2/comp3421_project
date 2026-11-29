@@ -8,7 +8,7 @@
           This website is a demo online bookshop, through a simple, welcoming place to browse.
         </p>
         <RouterLink class="primary-link" to="/book">
-          Find your next read <span aria-hidden="true">↗</span>
+          Find your next read
         </RouterLink>
       </div>
 

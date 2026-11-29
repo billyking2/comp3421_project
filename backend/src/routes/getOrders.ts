@@ -9,7 +9,7 @@ router.get('/getOrders', requireAuth, requireAdmin, async (_req: Request, res: R
       SELECT
         o.order_id,
         o.user_id,
-        COALESCE(u.username, 'Deleted customer') AS customer_name,
+        COALESCE(u.username, 'Deleted customer/Guest') AS customer_name,
         o.total_amount::float AS total_amount,
         o.payment_status,
         o.created_at,
