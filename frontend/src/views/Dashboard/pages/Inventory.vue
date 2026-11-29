@@ -112,34 +112,23 @@
 
       <el-table-column
         label="Price"
-        width="180"
+        width="100"
       >
         <template #default="{ row }">
-          <el-input-number
-            v-model="row.price"
-            :min="0"
-            :precision="2"
-            controls-position="right"
-          />
+          ${{ row.price.toFixed(2) }}
         </template>
       </el-table-column>
 
       <el-table-column
+        prop="stock_quantity"
         label="Stock"
-        width="180"
-      >
-        <template #default="{ row }">
-          <el-input-number
-            v-model="row.stock_quantity"
-            :min="0"
-            controls-position="right"
-          />
-        </template>
-      </el-table-column>
+        width="90"
+      />
 
       <el-table-column
         prop="categories"
         label="Categories"
+        min-width="220"
         show-overflow-tooltip
         :filters="categoryFilters"
         :filter-method="filterCategory"
@@ -173,35 +162,150 @@
 
       <el-table-column
         label="Action"
-        width="120"
+        width="170"
         fixed="right"
       >
         <template #default="{ row }">
           <el-button
-            type="primary"
             size="small"
-            @click="changeBookByRow(row)"
+            @click="openBookEditor(row)"
           >
-            Save
+            Edit
+          </el-button>
+          <el-button
+            type="danger"
+            plain
+            size="small"
+            @click="openDeleteDialog(row)"
+          >
+            Delete
           </el-button>
         </template>
       </el-table-column>
     </el-table>
 
+    <el-dialog
+      v-model="bookEditVisible"
+      title="Edit book"
+      width="min(600px, calc(100% - 32px))"
+      :close-on-click-modal="!savingBookEdit"
+    >
+      <el-form label-position="top" @submit.prevent="saveBookChanges">
+        <el-form-item label="Title" required>
+          <el-input v-model="bookEditForm.title" maxlength="255" />
+        </el-form-item>
+        <el-form-item label="Author" required>
+          <el-input v-model="bookEditForm.author" maxlength="255" />
+        </el-form-item>
+        <el-row :gutter="16">
+          <el-col :span="12">
+            <el-form-item label="Price" required>
+              <el-input-number
+                v-model="bookEditForm.price"
+                :min="0"
+                :max="99999999.99"
+                :precision="2"
+                controls-position="right"
+                style="width: 100%;"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="Stock quantity" required>
+              <el-input-number
+                v-model="bookEditForm.stock_quantity"
+                :min="0"
+                :max="1000000"
+                :precision="0"
+                controls-position="right"
+                style="width: 100%;"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-form-item label="Categories">
+          <el-select
+            v-model="bookEditForm.categories"
+            multiple
+            filterable
+            placeholder="Select categories"
+            style="width: 100%;"
+          >
+            <el-option
+              v-for="category in categoryFilters"
+              :key="category.value"
+              :label="category.text"
+              :value="category.value"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="Description">
+          <el-input
+            v-model="bookEditForm.description"
+            type="textarea"
+            :rows="3"
+            maxlength="10000"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button :disabled="savingBookEdit" @click="bookEditVisible = false">
+          Cancel
+        </el-button>
+        <el-button type="primary" :loading="savingBookEdit" @click="saveBookChanges">
+          Save changes
+        </el-button>
+      </template>
+    </el-dialog>
+
+    <DeleteConfirmDialog
+      v-model="deleteDialogVisible"
+      title="Delete book"
+      confirm-text="Delete book"
+      :loading="deleting"
+      @confirm="confirmDelete"
+    >
+      <template v-if="bookToDelete">
+        Are you sure you want to delete
+        <strong>{{ bookToDelete.title }}</strong>? This action cannot be undone.
+        The book will also be removed from carts.
+      </template>
+    </DeleteConfirmDialog>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
+import DeleteConfirmDialog from '../../../components/dashboard/DeleteConfirmDialog.vue';
 import { useDashboardDataBookStore } from '../../../store/useDashboardDataBookStore';
 import { useTodayDataStore } from '../../../store/useTodayDataStore';
-import { changeBook, getCategories } from '../../../services/Data';
+import {
+  deleteBook,
+  getCategories,
+  updateBookData,
+  type BookData,
+} from '../../../services/Data';
 const bookStore = useDashboardDataBookStore();
 const EmergencyThreshold= ref(bookStore.emergencyThreshold);
 const search = ref('');
 const todayDataStore = useTodayDataStore();
 const categoryFilters = ref<{ text: string; value: string }[]>([]);
+const bookEditVisible = ref(false);
+const savingBookEdit = ref(false);
+const deleteDialogVisible = ref(false);
+const deleting = ref(false);
+const bookToDelete = ref<BookData | null>(null);
+const editingBookId = ref<number | null>(null);
+const bookEditForm = reactive({
+  title: '',
+  author: '',
+  price: 0,
+  stock_quantity: 0,
+  description: '',
+  categories: [] as string[],
+});
 
 onMounted(() => {
   void bookStore.loadBooks();
@@ -269,28 +373,70 @@ function setEmergencyThreshold(){
   todayDataStore.setEmergencyThreshold(EmergencyThreshold.value);
 }
 
-async function changeBookByRow(row: {
-  book_id: number;
-  price: number;
-  stock_quantity: number;
-}) {
+function openBookEditor(book: BookData): void {
+  editingBookId.value = book.book_id;
+  bookEditForm.title = book.title;
+  bookEditForm.author = book.author;
+  bookEditForm.price = book.price;
+  bookEditForm.stock_quantity = book.stock_quantity;
+  bookEditForm.description = book.description ?? '';
+  bookEditForm.categories = [...book.category_names];
+  bookEditVisible.value = true;
+}
+
+async function saveBookChanges(): Promise<void> {
+  const bookId = editingBookId.value;
+  if (!bookId) return;
+  if (!bookEditForm.title.trim() || !bookEditForm.author.trim()) {
+    ElMessage.warning('Enter a book title and author.');
+    return;
+  }
+
+  savingBookEdit.value = true;
   try {
-    await changeBook(row.book_id, row.price, row.stock_quantity);
-    ElMessage.success({
-      message: 'Book updated successfully.',
-      placement: 'top',
-      offset: 72,
-      appendTo: document.body,
+    await updateBookData(bookId, {
+      title: bookEditForm.title.trim(),
+      author: bookEditForm.author.trim(),
+      price: bookEditForm.price,
+      stock_quantity: bookEditForm.stock_quantity,
+      description: bookEditForm.description.trim(),
+      categories: bookEditForm.categories,
     });
+    await bookStore.loadBooks();
+    bookEditVisible.value = false;
+    ElMessage.success('Book updated.');
   } catch (error) {
     console.error(error);
+    ElMessage.error('Failed to update book.');
+  } finally {
+    savingBookEdit.value = false;
+  }
+}
 
-    ElMessage.error({
-      message: 'Failed to update book.',
-      placement: 'top',
-      offset: 72,
-      appendTo: document.body,
-    });
+function openDeleteDialog(book: BookData): void {
+  bookToDelete.value = book;
+  deleteDialogVisible.value = true;
+}
+
+async function confirmDelete(): Promise<void> {
+  const book = bookToDelete.value;
+  if (!book || deleting.value) return;
+
+  deleting.value = true;
+  try {
+    const { data } = await deleteBook(book.book_id);
+    await bookStore.loadBooks();
+    deleteDialogVisible.value = false;
+    bookToDelete.value = null;
+    ElMessage.success('Book deleted.');
+    if (data.image_cleanup_failed) {
+      ElMessage.warning('The book was deleted, but its cover image could not be removed.');
+    }
+  } catch (error) {
+    console.error(error);
+    ElMessage.error('Failed to delete book.');
+  } finally {
+    deleting.value = false;
   }
 }
 </script>

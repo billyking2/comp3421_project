@@ -124,6 +124,7 @@
         </el-form>
       </el-card>
     </div>
+
   </section>
 </template>
 
@@ -179,8 +180,8 @@ async function submitCategory(): Promise<void> {
     });
     categoryForm.name = '';
     categoryForm.description = '';
+    await loadCategories();
     ElMessage.success('Category created.');
-    loadCategories();
   } catch (error) {
     console.error(error);
     ElMessage.error('Failed to create category. It may already exist.');
@@ -241,7 +242,7 @@ async function handleImageChange(uploadFile: UploadFile): Promise<void> {
 
   try {
     imageData.value = await readImage(file);
-  } catch (error) {
+  } catch {
     imageData.value = null;
     uploadRef.value?.clearFiles();
     ElMessage.error('Failed to read the selected cover image.');

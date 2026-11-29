@@ -5,7 +5,6 @@ import signOut from './signOut.ts';
 import getToday from './getToday.ts';
 import getBook from './getBook.ts';
 import getCategories from './getCategories.ts';
-import changeBook from './changeBook.ts';
 import getUsers from './getUsers.ts';
 import getOrders from './getOrders.ts';
 import getMyOrders from './getMyOrders.ts';
@@ -16,6 +15,8 @@ import changeMyOrders from './changeMyOrders.ts';
 import cart from './cart.ts';
 import checkout from './checkout.ts';
 import upload from './upload.ts';
+import inventory from './inventory.ts';
+import manage from './manage.ts';
 
 const routersEntry = Router();
 
@@ -34,8 +35,9 @@ routersEntry.use('/get', getUsers);
 routersEntry.use('/get', getOrders);
 routersEntry.use('/get', getMyOrders);
 routersEntry.use('/get', getSales);
-routersEntry.use('/post', changeBook);
 routersEntry.use('/post', changeMyOrders);
 routersEntry.use('/post', upload);
+routersEntry.use('/post', inventory);
+routersEntry.use('/post', manage);
 
 export default routersEntry;

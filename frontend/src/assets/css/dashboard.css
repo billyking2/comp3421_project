@@ -546,6 +546,22 @@ body:has(.dashboard-shell) .el-drawer {
   align-items: start;
 }
 
+.dashboard-shell .manage-page {
+  gap: 20px;
+}
+
+.dashboard-shell .manage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 18px;
+}
+
+.dashboard-shell .manage-card-heading {
+  color: var(--dash-brown-dark);
+  font-size: 17px;
+  font-weight: 600;
+}
+
 .dashboard-shell .upload-card-heading {
   color: var(--dash-brown-dark);
   font-size: 17px;

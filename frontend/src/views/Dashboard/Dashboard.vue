@@ -25,6 +25,7 @@ import DashboardHome from './pages/Home.vue'
 import Sales from './pages/Sales.vue'
 import Inventory from './pages/Inventory.vue'
 import Upload from './pages/Upload.vue'
+import Manage from './pages/Manage.vue'
 import Order from './pages/Order.vue'
 import Member from './pages/Member.vue'
 import Messages from './pages/Messages.vue'
@@ -39,6 +40,7 @@ const pageMap = {
   sales: Sales,
   inventory: Inventory,
   upload: Upload,
+  manage: Manage,
   order: Order,
   member: Member,
   messages: Messages,

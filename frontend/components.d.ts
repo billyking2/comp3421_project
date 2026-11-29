@@ -16,6 +16,7 @@ declare module 'vue' {
     AuthFormCard: typeof import('./src/components/common/AuthFormCard.vue')['default']
     Card: typeof import('./src/components/dashboard/Card.vue')['default']
     Chart: typeof import('./src/components/dashboard/Chart.vue')['default']
+    DeleteConfirmDialog: typeof import('./src/components/dashboard/DeleteConfirmDialog.vue')['default']
     DetailInfo: typeof import('./src/components/store/DetailInfo.vue')['default']
     ElAlert: typeof import('element-plus/es')['ElAlert']
     ElBacktop: typeof import('element-plus/es')['ElBacktop']

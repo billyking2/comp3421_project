@@ -9,6 +9,13 @@ export interface BookData {
   description: string | null;
   image_url: string | null;
   categories: string;
+  category_names: string[];
+}
+
+export interface DashboardCategory {
+  category_id: number;
+  name: string;
+  description: string | null;
 }
 
 export interface DashboardUser {
@@ -118,11 +125,28 @@ export async function getCategories() {
   return api.get<string[]>("/api/get/getCategories");
 }
 
+export async function getCategoryDetails() {
+  return api.get<DashboardCategory[]>("/api/get/getCategoryDetails");
+}
+
 export async function createCategory(input: {
   name: string;
   description: string;
 }) {
   return api.post<{ name: string }>("/api/post/createCategory", input);
+}
+
+export async function updateCategory(
+  categoryId: number,
+  input: { name: string; description: string },
+) {
+  return api.put<DashboardCategory>(`/api/post/updateCategory/${categoryId}`, input);
+}
+
+export async function deleteCategory(categoryId: number) {
+  return api.delete<{ category_id: number }>(
+    `/api/post/deleteCategory/${categoryId}`,
+  );
 }
 
 export async function createBook(input: {
@@ -137,16 +161,24 @@ export async function createBook(input: {
   return api.post<{ book_id: number }>("/api/post/createBook", input);
 }
 
-export async function changeBook(
+export async function updateBookData(
   bookId: number,
-  price: number,
-  stock_quantity: number,
+  input: {
+    title: string;
+    author: string;
+    price: number;
+    stock_quantity: number;
+    description: string;
+    categories: string[];
+  },
 ) {
-    return api.post("/api/post/changeBook",{
-        bookId,
-        price,
-        stock_quantity,
-    });
+  return api.put<{ book_id: number }>(`/api/post/updateBook/${bookId}`, input);
+}
+
+export async function deleteBook(bookId: number) {
+  return api.delete<{ book_id: number; image_cleanup_failed: boolean }>(
+    `/api/post/deleteBook/${bookId}`,
+  );
 }
 
 export async function getUsers() {

@@ -16,7 +16,11 @@ router.get('/getBook', async (_req: Request, res: Response) => {
 
         bi.image_url,
 
-        STRING_AGG(c.name, ', ') AS categories
+        STRING_AGG(c.name, ', ') AS categories,
+        COALESCE(
+          ARRAY_AGG(DISTINCT c.name ORDER BY c.name) FILTER (WHERE c.name IS NOT NULL),
+          ARRAY[]::varchar[]
+        ) AS category_names
 
       FROM books b
 

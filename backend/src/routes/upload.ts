@@ -1,16 +1,17 @@
 import { Router, Request, Response } from 'express';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import pool from '../config/db';
 import { requireAdmin, requireAuth } from '../controllers/requireAuth';
+import {
+  BOOK_IMAGE_DIRECTORY,
+  getBookImagePath,
+  linkBookCategories,
+  parseBookInput,
+  resolveBookCategoryIds,
+} from '../utils/book';
 
 const router = Router();
 const MAX_IMAGE_BYTES = 7 * 1024 * 1024;
-const IMAGE_DIRECTORY = resolve(
-  dirname(fileURLToPath(import.meta.url)),
-  '../../../frontend/public/images',
-);
 const IMAGE_EXTENSIONS: Record<string, string> = {
   'image/jpeg': '.jpg',
   'image/png': '.png',
@@ -66,36 +67,10 @@ router.post(
   requireAdmin,
   async (req: Request, res: Response): Promise<void> => {
     const body = req.body as Record<string, unknown> | null;
-    const title = typeof body?.title === 'string' ? body.title.trim() : '';
-    const author = typeof body?.author === 'string' ? body.author.trim() : '';
-    const description =
-      typeof body?.description === 'string' ? body.description.trim() : '';
-    const price = body?.price;
-    const stockQuantity = body?.stock_quantity;
-    const categoryNames = body?.categories;
+    const book = parseBookInput(body);
     const imageData = body?.image_data;
 
-    if (
-      !title ||
-      title.length > 255 ||
-      !author ||
-      author.length > 255 ||
-      typeof price !== 'number' ||
-      !Number.isFinite(price) ||
-      price < 0 ||
-      price > 99_999_999.99 ||
-      typeof stockQuantity !== 'number' ||
-      !Number.isSafeInteger(stockQuantity) ||
-      stockQuantity < 0 ||
-      stockQuantity > 1_000_000 ||
-      (body?.description !== undefined && typeof body.description !== 'string') ||
-      description.length > 10000 ||
-      !Array.isArray(categoryNames) ||
-      categoryNames.length > 20 ||
-      !categoryNames.every(
-        (name: unknown) => typeof name === 'string' && name.trim().length > 0 && name.length <= 100,
-      )
-    ) {
+    if (!book) {
       res.status(400).json({ error: 'Provide valid book details and categories' });
       return;
     }
@@ -141,7 +116,6 @@ router.post(
       imageExtension = decodedExtension;
     }
 
-    const normalizedCategories = [...new Set(categoryNames.map((name) => name.trim()))];
     const client = await pool.connect();
     let transactionStarted = false;
     let savedImagePath: string | null = null;
@@ -150,13 +124,8 @@ router.post(
       await client.query('BEGIN');
       transactionStarted = true;
 
-      const categoriesResult = await client.query(
-        `SELECT category_id, name
-         FROM categories
-         WHERE name = ANY($1::text[])`,
-        [normalizedCategories],
-      );
-      if (categoriesResult.rowCount !== normalizedCategories.length) {
+      const categoryIds = await resolveBookCategoryIds(client, book.categories);
+      if (!categoryIds) {
         await client.query('ROLLBACK');
         transactionStarted = false;
         res.status(400).json({ error: 'One or more selected categories no longer exist' });
@@ -167,7 +136,13 @@ router.post(
         `INSERT INTO books (title, author, price, stock_quantity, description)
          VALUES ($1, $2, $3, $4, $5)
          RETURNING book_id`,
-        [title, author, price, stockQuantity, description || null],
+        [
+          book.title,
+          book.author,
+          book.price,
+          book.stockQuantity,
+          book.description || null,
+        ],
       );
       const bookId = bookResult.rows[0].book_id as number;
 
@@ -175,20 +150,11 @@ router.post(
         ? `/images/${bookId}-primary${imageExtension}`
         : null;
 
-      for (const category of categoriesResult.rows) {
-        await client.query(
-          `INSERT INTO book_categories (book_id, category_id)
-           VALUES ($1, $2)`,
-          [bookId, category.category_id],
-        );
-      }
+      await linkBookCategories(client, bookId, categoryIds);
 
       if (imageBuffer && imageExtension && imageUrl) {
-        await mkdir(IMAGE_DIRECTORY, { recursive: true });
-        const imagePath = resolve(
-          IMAGE_DIRECTORY,
-          `${bookId}-primary${imageExtension}`,
-        );
+        await mkdir(BOOK_IMAGE_DIRECTORY, { recursive: true });
+        const imagePath = getBookImagePath(bookId, imageExtension);
         await writeFile(imagePath, imageBuffer, { flag: 'wx' });
         savedImagePath = imagePath;
         await client.query(

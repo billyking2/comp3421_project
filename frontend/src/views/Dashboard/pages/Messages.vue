@@ -95,33 +95,25 @@
       </el-table>
     </el-card>
 
-    <el-dialog
+    <DeleteConfirmDialog
       v-model="deleteDialogVisible"
       title="Delete contact message"
-      width="min(440px, calc(100% - 32px))"
-      :close-on-click-modal="!deleting"
-      :close-on-press-escape="!deleting"
-      :show-close="!deleting"
+      confirm-text="Delete message"
+      :loading="deleting"
+      @confirm="confirmDelete"
     >
-      <p v-if="messageToDelete" class="delete-confirmation">
+      <template v-if="messageToDelete">
         Are you sure you want to delete the message from
         <strong>{{ messageToDelete.name }}</strong>? This action cannot be undone.
-      </p>
-      <template #footer>
-        <el-button :disabled="deleting" @click="deleteDialogVisible = false">
-          Cancel
-        </el-button>
-        <el-button type="danger" :loading="deleting" @click="confirmDelete">
-          Delete message
-        </el-button>
       </template>
-    </el-dialog>
+    </DeleteConfirmDialog>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage } from 'element-plus';
+import DeleteConfirmDialog from '../../../components/dashboard/DeleteConfirmDialog.vue';
 import {
   deleteContactMessage,
   getContactMessages,
@@ -245,10 +237,5 @@ function formatDate(value: string): string {
 
 .message-email {
   color: var(--dash-brown-dark);
-}
-
-.delete-confirmation {
-  color: var(--dash-ink);
-  line-height: 1.7;
 }
 </style>

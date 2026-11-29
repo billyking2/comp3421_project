@@ -32,6 +32,7 @@ const menus = [
     {key:"sales",label:"Sales", icon:"Money"},
      {key:"inventory",label:"Inventory", icon:"Box"},
       {key:"upload",label:"Upload", icon:"CollectionTag"},
+     {key:"manage",label:"Manage", icon:"EditPen"},
       {key:"order",label:"Order", icon:"List"},
        {key:"member",label:"Member", icon:"User"},
        {key:"messages",label:"Messages", icon:"Message"},
