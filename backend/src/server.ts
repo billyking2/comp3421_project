@@ -10,6 +10,7 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
 app.use(cookieParser());
 
@@ -40,5 +41,5 @@ app.get('/api/health', async (req, res) => {
 app.use('/api', routersEntry);
 
 app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
+  console.log(`Server is running on ${CLIENT_URL}:${PORT}`);
 });

@@ -13,7 +13,6 @@ declare module 'vue' {
   export interface GlobalComponents {
     AppFooter: typeof import('./src/components/common/AppFooter.vue')['default']
     AppHeader: typeof import('./src/components/common/AppHeader.vue')['default']
-    AuthFormCard: typeof import('./src/components/common/AuthFormCard.vue')['default']
     Card: typeof import('./src/components/dashboard/Card.vue')['default']
     Chart: typeof import('./src/components/dashboard/Chart.vue')['default']
     DeleteConfirmDialog: typeof import('./src/components/dashboard/DeleteConfirmDialog.vue')['default']
@@ -56,7 +55,6 @@ declare module 'vue' {
     Grid: typeof import('./src/components/store/Grid.vue')['default']
     Header: typeof import('./src/components/dashboard/header.vue')['default']
     OrdersTable: typeof import('./src/components/common/OrdersTable.vue')['default']
-    RelatedBooks: typeof import('./src/components/store/RelatedBooks.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     Search: typeof import('./src/components/store/Search.vue')['default']
