@@ -148,7 +148,7 @@ async function signUp() {
       form.password
     );
 
-    router.push("/login");
+    router.push("/signin");
 
   } catch (err: any) {
     error.value = true;

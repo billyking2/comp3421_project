@@ -22,7 +22,7 @@
         :closable="false"
     />
 
-    <el-row :gutter="16" v-loading="salesStore.loading">
+    <el-row v-loading="salesStore.loading" :gutter="16">
         <el-col :xs="24" :lg="14">
             <el-card>
                 <template #header>Monthly sales and order trend</template>
