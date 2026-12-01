@@ -42,8 +42,6 @@ Install PostgreSQL and include its command-line tools during setup. Start the Po
 psql --version
 ```
 
-If Windows cannot find `psql`, run it by its full path (replace `<version>` with the installed PostgreSQL version):
-
 ## Install dependencies
 
 Run these commands from the repository root. The root package provides the combined development command; the backend and frontend have their own dependencies. Each `Pop-Location` returns you to the repository root before the next install:
