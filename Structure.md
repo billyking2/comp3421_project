@@ -1,6 +1,9 @@
 ```
 └── 📁comp3421_project
     └── 📁.vscode
+        ├── c_cpp_properties.json
+        ├── launch.json
+        ├── settings.json
     └── 📁source
         └── 📁backend
             └── 📁src
@@ -30,9 +33,11 @@
                     ├── upload.ts
                 └── 📁utils
                     ├── book.ts
+                    ├── validation.test.ts
                     ├── validation.ts
                 ├── server.ts
             ├── .env
+            ├── .env.example
             ├── .prettierignore
             ├── .prettierrc
             ├── eslint.config.js
@@ -40,8 +45,8 @@
             ├── pnpm-lock.yaml
             ├── pnpm-workspace.yaml
         └── 📁database
-            ├── data.sql
             ├── schema.sql
+            ├── seed.sql
         └── 📁frontend
             └── 📁.vscode
                 ├── extensions.json
@@ -130,6 +135,7 @@
                 ├── main.ts
                 ├── style.css
             ├── .env
+            ├── .env.example
             ├── .gitignore
             ├── auto-imports.d.ts
             ├── components.d.ts
@@ -146,5 +152,6 @@
         ├── package.json
         ├── pnpm-lock.yaml
     ├── .gitignore
-    └── README.md
+    ├── README.md
+    └── Structure.md
 ```

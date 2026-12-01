@@ -81,9 +81,12 @@ PORT=3000
 CLIENT_URL=http://localhost:5173
 JWT_SECRET=replace_with_a_long_random_secret
 COOKIE_SECURE=false
+
+# Optional; required only for integration tests. Use a disposable database ending in _test.
+# TEST_DATABASE_URL=postgresql://postgres:your_local_postgres_password@localhost:5432/comp3421_project_test
 ```
 
-Replace `DB_USER` and `DB_PASSWORD` with your PostgreSQL credentials. Use a long random value for `JWT_SECRET`. Keep `COOKIE_SECURE=false` for local HTTP development; deployments should use HTTPS and secure cookies. `PORT` is the API port, and `CLIENT_URL` must match the frontend origin.
+Replace `DB_USER` and `DB_PASSWORD` with your PostgreSQL credentials. Use a long random value for `JWT_SECRET`. Keep `COOKIE_SECURE=false` for local HTTP development; deployments should use HTTPS and secure cookies. `PORT` is the API port, and `CLIENT_URL` must match the frontend origin. `TEST_DATABASE_URL` is only for backend tests; percent-encode reserved characters in its username or password.
 
 The frontend example (`source\frontend\.env.example`) contains:
 
@@ -105,7 +108,7 @@ psql -U postgres -d comp3421_project_db -f "source\database\schema.sql"
 psql -U postgres -d comp3421_project_db -f "source\database\seed.sql"
 ```
 
-If `psql` is not on PATH, use the full `psql.exe` path shown under Prerequisites in place of `psql` in these commands. If your PostgreSQL username or database name differs, update the commands and the corresponding values in `source\backend\.env`. The SQL files are intended for a fresh database; to reset it, drop and recreate it before applying both files again.
+If your PostgreSQL username or database name differs, update the commands and the corresponding values in `source\backend\.env`. The SQL files are intended for a fresh database; to reset it, drop and recreate it before applying both files again.
 
 If PostgreSQL is running but `psql` is not available in your terminal, use pgAdmin instead: connect to your local server, create a database named `comp3421_project_db`, open its Query Tool, and execute `source\database\schema.sql` followed by `source\database\seed.sql`. Update the database connection values in `source\backend\.env` if you chose a different database name or PostgreSQL account.
 
@@ -163,8 +166,6 @@ Checkout updates the local database (order history and inventory). To repeat the
 - Public DNS: <http://ec2-13-192-207-34.ap-northeast-1.compute.amazonaws.com>
 - Public IP: <http://13.192.207.34>
 
-These are documented as HTTP URLs on the default web port because no HTTPS URL or custom port was provided. Update them if the deployment uses HTTPS or a different port.
-
 ## Third-party libraries
 
 The main frameworks and libraries are listed in the [frontend package manifest](source/frontend/package.json) and [backend package manifest](source/backend/package.json). Refer to each package's license and notices for its terms.
@@ -172,7 +173,14 @@ The main frameworks and libraries are listed in the [frontend package manifest](
 ## Checks and known limitations
 
 - Frontend checks, run from `source\frontend`: `pnpm run type-check`, `pnpm run lint`, and `pnpm run build`.
-- Backend tests and lint, run from `source\backend`: `pnpm test` and `pnpm run lint`. The automated tests cover backend input validation; API/database integration tests are not currently configured.
+- Backend tests and lint, run from `source\backend`: `pnpm test` and `pnpm run lint`. Input validation tests always run. API/database integration tests cover health checks, signup, login, cart persistence, checkout, inventory updates, and order history; they are skipped when `TEST_DATABASE_URL` is unset.
+- To run the API/database integration tests, create a dedicated disposable database and set `TEST_DATABASE_URL` in `source\backend\.env`:
+
+  ```powershell
+  psql -U postgres -c "CREATE DATABASE comp3421_project_test;"
+  ```
+
+  If `psql` is unavailable, create a database named `comp3421_project_test` in pgAdmin instead. Then uncomment and update the `TEST_DATABASE_URL` example in `source\backend\.env`. `pnpm test` builds a uniquely named schema inside that database, applies `schema.sql` and `seed.sql`, and removes the test schema afterward. The database name must end in `_test`; never point this variable at a development or production database.
 - The database uses a basic `payment_status` field; no external payment provider is configured.
 - The schema and seed scripts are for a fresh local database, not repeatable migrations.
 - Production deployment requires separate configuration for secrets, HTTPS/secure cookies, and database access.

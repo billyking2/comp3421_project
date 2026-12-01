@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isValidEmail, isValidPassword, isValidUsername } from './validation.ts';
+import { isValidEmail, isValidPassword, isValidUsername } from '../utils/validation.ts';
 
 test('username validation trims input and enforces the length limit', () => {
   assert.equal(isValidUsername('  bookstore-user  '), true);

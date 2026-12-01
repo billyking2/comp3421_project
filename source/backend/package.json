@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
-    "test": "node --experimental-strip-types --test src/utils/validation.test.ts",
+    "test": "tsx --test src/test/validation.test.ts src/test/api.integration.test.ts",
     "lint": "eslint",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write ."
