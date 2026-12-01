@@ -9,7 +9,7 @@
           <h1 id="hero-title">Stories to<br />stay with you.</h1>
           <p>Discover the books readers are taking home right now.</p>
           <RouterLink class="hero-link" to="/book">
-            Explore the collection <span aria-hidden="true">↗</span>
+            Explore the collection
           </RouterLink>
         </div>
 

@@ -9,14 +9,14 @@ VALUES
 (
     'admin',
     'admin_user@example.com',
-    '$2b$10$Mhr7rq3PUlmbUrpoIRKCeum0q.KOA63QmV9cmgw6BsUOmrN8b/.ze',
+    '$2b$10$RKG2H.wp8gjyWGYn1p4EAuOt5vsWn7pPSuiDYWAlQdLE8kxbEIWvq',
     'admin',
     '2026-10-25 23:54:35.810674'
 ),
 (
     'alice',
     'alice@gmail.com',
-    '$2b$10$d.13DJ2nkb5Xs9tDWKD5seurbGN026mewR87eR4VMnZ37Y4nmC6CO',
+    '$2b$10$RKG2H.wp8gjyWGYn1p4EAuOt5vsWn7pPSuiDYWAlQdLE8kxbEIWvq',
     'customer',
     '2026-10-28 00:30:19.28827'
 ),

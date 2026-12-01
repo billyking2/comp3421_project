@@ -31,7 +31,7 @@
           target="_blank"
           rel="noopener noreferrer"
         >
-          Find us on GitHub <span aria-hidden="true">↗</span>
+          Find us on GitHub
         </a>
       </div>
 
@@ -108,11 +108,6 @@
           allowfullscreen
         ></iframe>
       </div>
-
-      <p class="location-note">
-        We look forward to welcoming you. Open the map for directions and the
-        latest travel information.
-      </p>
     </section>
   </main>
 </template>
@@ -182,12 +177,6 @@ async function submitMessage(): Promise<void> {
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.18em;
-}
-
-.location-note {
-  color: var(--contact-muted);
-  font-size: 14px;
-  line-height: 1.8;
 }
 
 .contact-details {
