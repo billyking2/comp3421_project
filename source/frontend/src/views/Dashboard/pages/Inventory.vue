@@ -38,7 +38,7 @@
           </div>
 
           <div class="summary-value">
-            ${{ bookStore.totalInventoryValue.toFixed(2) }}
+            ${{ inventoryValueDisplay.value.toFixed(2) }}{{ inventoryValueDisplay.suffix }}
           </div>
         </el-card>
       </el-col>
@@ -287,7 +287,11 @@ import {
   updateBookData,
   type BookData,
 } from '../../../services/Data';
+import { compactCurrencyParts } from '../../../utils/formatCurrency';
 const bookStore = useDashboardDataBookStore();
+const inventoryValueDisplay = computed(() =>
+  compactCurrencyParts(bookStore.totalInventoryValue),
+);
 const EmergencyThreshold= ref(bookStore.emergencyThreshold);
 const search = ref('');
 const todayDataStore = useTodayDataStore();

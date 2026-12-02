@@ -90,7 +90,7 @@
     const bestSellingOption = computed<EChartsOption>(() => ({
         color: ["#8a6347"],
         tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-        grid: { left: 120, right: 20, top: 16, bottom: 24 },
+        grid: { left: 100, right: 20, top: 16, bottom: 24 },
         xAxis: { type: "value", name: "Units sold", axisLabel: { color: "#817366" } },
         yAxis: {
             type: "category",
@@ -103,6 +103,19 @@
                 name: "Units sold",
                 type: "bar",
                 data: bestSellingBooks.value.map(({ units_sold }) => units_sold),
+            },
+        ],
+        media: [
+            {
+                query: { maxWidth: 560 },
+                option: {
+                    grid: { left: 110, right: 36, top: 16, bottom: 24, containLabel: true },
+                    xAxis: { minInterval: 1 },
+                    yAxis: {
+                        axisLabel: { color: "#665748", width: 90, overflow: "truncate", fontSize: 10 },
+                    },
+                    series: [{ label: { show: true, position: "right", color: "#665748" } }],
+                },
             },
         ],
     }));

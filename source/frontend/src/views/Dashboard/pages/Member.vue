@@ -17,8 +17,13 @@
       </el-col>
       <el-col :xs="12" :sm="6">
         <el-card>
-          <el-statistic title="Paid revenue" :value="totalRevenue" :precision="2">
+          <el-statistic
+            title="Paid revenue"
+            :value="totalRevenueDisplay.value"
+            :precision="2"
+          >
             <template #prefix>$</template>
+            <template #suffix>{{ totalRevenueDisplay.suffix }}</template>
           </el-statistic>
         </el-card>
       </el-col>
@@ -35,8 +40,8 @@
           <el-input
             v-model="filters.query"
             clearable
-            placeholder="Member ID"
-            aria-label="Search members by ID"
+            placeholder="Member ID or name"
+            aria-label="Search members by ID or name"
           />
         </el-form-item>
         <el-form-item label="RFM segment">
@@ -60,6 +65,9 @@
         </el-form-item>
         <el-form-item>
           <el-button @click="resetFilters">Reset</el-button>
+          <el-button :loading="membersStore.loading" @click="membersStore.loadUsers()">
+            Refresh
+          </el-button>
         </el-form-item>
       </el-form>
 
@@ -82,6 +90,7 @@
             {{ row.user_id }}
           </template>
         </el-table-column>
+        <el-table-column prop="username" label="Member name" min-width="150" />
         <el-table-column label="Last paid order" min-width="150">
           <template #default="{ row }: { row: RfmMember }">
             {{ relativeDays(row.days_since_last_order) }}
@@ -181,6 +190,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useDashboardDataUsers } from '../../../store/useDashboardDataUsers';
 import type { UsersData } from '../../../store/useDashboardDataUsers';
+import { compactCurrencyParts } from '../../../utils/formatCurrency';
 
 type SegmentKey =
   | 'champion'
@@ -308,12 +318,15 @@ const purchasingMembers = computed(
 const totalRevenue = computed(() =>
   members.value.reduce((total, member) => total + member.monetary, 0),
 );
+const totalRevenueDisplay = computed(() => compactCurrencyParts(totalRevenue.value));
 
 const filteredMembers = computed(() => {
-  const query = filters.query.trim();
+  const query = filters.query.trim().toLowerCase();
   const filtered = members.value.filter((member) => {
-    // id
-    const matchesQuery = !query || String(member.user_id).includes(query)
+    const matchesQuery =
+      !query ||
+      String(member.user_id).includes(query) ||
+      member.username.toLowerCase().includes(query);
     // segment
     const matchesSegment =
       filters.segment === 'all' || member.segment === filters.segment;

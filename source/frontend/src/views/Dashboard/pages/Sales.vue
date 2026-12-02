@@ -15,8 +15,9 @@
     <el-row :gutter="16">
       <el-col :xs="24" :sm="8">
         <el-card>
-          <el-statistic title="Revenue" :value="summary.revenue" :precision="2">
+          <el-statistic title="Revenue" :value="revenueDisplay.value" :precision="2">
             <template #prefix>$</template>
+            <template #suffix>{{ revenueDisplay.suffix }}</template>
           </el-statistic>
         </el-card>
       </el-col>
@@ -69,6 +70,7 @@ import type { EChartsOption } from 'echarts';
 import Chart from '../../../components/dashboard/Chart.vue';
 import type { SalesAnalytics } from '../../../services/Data.ts';
 import { useSalesDataStore } from '../../../store/useSalesDataStore';
+import { compactCurrencyParts } from '../../../utils/formatCurrency';
 
 const salesStore = useSalesDataStore();
 
@@ -80,6 +82,7 @@ const summary = computed(
       average_order_value: 0,
     },
 );
+const revenueDisplay = computed(() => compactCurrencyParts(summary.value.revenue));
 
 const monthlySales = computed(() => salesStore.data?.monthlySales ?? []);
 const bestSellingBooks = computed(() => salesStore.data?.bestSellingBooks ?? []);
@@ -129,6 +132,23 @@ const bestSellingOption = computed<EChartsOption>(() => ({
       name: 'Units sold',
       type: 'bar',
       data: bestSellingBooks.value.map((book) => book.units_sold),
+    },
+  ],
+  media: [
+    {
+      query: { maxWidth: 560 },
+      option: {
+        grid: { left: 110, right: 36, top: 16, bottom: 24, containLabel: true },
+        tooltip: { confine: true },
+        xAxis: {
+          minInterval: 1,
+          axisLabel: { color: '#817366', fontSize: 10 },
+        },
+        yAxis: {
+          axisLabel: { color: '#665748', width: 90, overflow: 'truncate', fontSize: 10 },
+        },
+        series: [{ label: { show: true, position: 'right', color: '#665748' } }],
+      },
     },
   ],
 }));

@@ -17,8 +17,13 @@
       </el-col>
       <el-col :xs="12" :sm="8">
         <el-card>
-          <el-statistic title="Paid revenue" :value="paidRevenue" :precision="2">
+          <el-statistic
+            title="Paid revenue"
+            :value="paidRevenueDisplay.value"
+            :precision="2"
+          >
             <template #prefix>$</template>
+            <template #suffix>{{ paidRevenueDisplay.suffix }}</template>
           </el-statistic>
         </el-card>
       </el-col>
@@ -60,6 +65,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { getOrders, type DashboardOrder } from '../../../services/Data.ts';
 import OrdersTable from '../../../components/common/OrdersTable.vue';
+import { compactCurrencyParts } from '../../../utils/formatCurrency';
 
 const orders = ref<DashboardOrder[]>([]);
 const loading = ref(false);
@@ -72,6 +78,7 @@ const paidOrders = computed(() =>
 const paidRevenue = computed(() =>
   paidOrders.value.reduce((sum, order) => sum + order.total_amount, 0),
 );
+const paidRevenueDisplay = computed(() => compactCurrencyParts(paidRevenue.value));
 
 onMounted(() => {
   void loadOrders();
