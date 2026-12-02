@@ -33,7 +33,12 @@
       />
 
       <!-- Book results section with pagination -->
-      <section class="results" aria-label="Book results" aria-live="polite">
+      <section
+        ref="resultsSection"
+        class="results"
+        aria-label="Book results"
+        aria-live="polite"
+      >
         <div class="results-heading">
           <p>
             <strong>{{ filteredBooks.length }}</strong>
@@ -70,7 +75,7 @@
             type="button"
             :disabled="currentPage === 1"
             aria-label="Previous page"
-            @click="currentPage -= 1"
+            @click="changePage(currentPage - 1)"
           >
             Previous
           </button>
@@ -79,7 +84,7 @@
             type="button"
             :disabled="currentPage === pageCount"
             aria-label="Next page"
-            @click="currentPage += 1"
+            @click="changePage(currentPage + 1)"
           >
             Next
           </button>
@@ -117,6 +122,7 @@ const sortOrder = ref<SortOrder>('title-asc');
 const currentPage = ref(1);
 const loading = ref(false);
 const error = ref('');
+const resultsSection = ref<HTMLElement | null>(null);
 const userStore = useUserStore();
 
 const hasActiveFilters = computed(() =>
@@ -193,6 +199,11 @@ function clearFilters(): void {
   searchTerm.value = '';
   selectedCategories.value = [];
   selectedPriceBand.value = '';
+}
+
+function changePage(page: number): void {
+  currentPage.value = page;
+  resultsSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 async function addBookToCart(book: BookData): Promise<void> {
@@ -286,6 +297,7 @@ async function addBookToCart(book: BookData): Promise<void> {
 
 .results {
   min-width: 0;
+  scroll-margin-top: 72px;
 }
 
 .results-heading {
