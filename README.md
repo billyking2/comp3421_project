@@ -145,8 +145,8 @@ Use the following seeded accounts to test customer and admin flows. Sign in with
 
 | Role | Username | Email | Password |
 |---|---|---|---|
-| Admin | `admin` | `admin_user@example.com` | `COMP3421-demo` |
-| Customer | `alice` | `alice@gmail.com` | `COMP3421-demo` |
+| Admin | `admin` | `admin_user@example.com` | `1234567` |
+| Customer | `alice` | `alice@gmail.com` | `alice123` |
 
 Other seeded customer accounts also provide sample carts and orders. The shared demo password is for local testing only.
 
